@@ -1,0 +1,641 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title> :) hack </title>
+    <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap');
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: black;
+            overflow: hidden;
+            font-family: 'Share Tech Mono', monospace;
+            color: #00ff99;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            padding: 10px;
+        }
+
+        canvas#matrix {
+            position: fixed;
+            top: 0;
+            left: 0;
+            z-index: 1;
+        }
+
+        .fixed-top-left-image {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            z-index: 5;
+            width: 80px;
+            height: 80px;
+            
+            background: 
+                url('https://cdn.jsdelivr.net/gh/x-sward/moodle/pepapig.png') center center no-repeat;
+            background-size: contain;
+            filter: drop-shadow(0 0 10px #00ff88) brightness(1.2);
+        }
+        
+        .terminal {
+            position: relative;
+            z-index: 3;
+            border: 2px solid #00ff99;
+            border-radius: 10px;
+            padding: 10px;
+            width: 95%;
+            max-width: 900px; 
+            background: rgba(0, 20, 0, 0.3);
+            box-shadow: 0 0 20px #00ff99;
+            text-align: center;
+            animation: glowFrame 3s infinite alternate;
+        }
+
+        @keyframes glowFrame {
+            0% { box-shadow: 0 0 15px #00ff99; }
+            100% { box-shadow: 0 0 30px #00ff99; }
+        }
+
+        .game-header {
+            padding: 10px 0 5px;
+            margin-bottom: 10px;
+        }
+        
+        .terminal h1 {
+            position: relative;
+            font-size: clamp(1.2rem, 3vw, 2rem);
+            margin: 10px 0;
+            color: #00ff99;
+            text-shadow: 0 0 10px #00ff99;
+        }
+
+        .glitch::before,
+        .glitch::after {
+            content: attr(data-text);
+            position: absolute;
+            left: 0;
+            width: 100%;
+            color: #00ff99;
+            overflow: hidden;
+            clip: rect(0, 900px, 0, 0);
+        }
+
+        .glitch::before {
+            animation: glitchTop 2s infinite linear alternate-reverse;
+        }
+
+        .glitch::after {
+            animation: glitchBottom 1.8s infinite linear alternate-reverse;
+        }
+
+        @keyframes glitchTop {
+            0% { clip: rect(0, 9999px, 0, 0); transform: translate(1px, -1px); }
+            20% { clip: rect(0, 9999px, 8px, 0); transform: translate(-1px, 1px); }
+            40% { clip: rect(0, 9999px, 4px, 0); transform: translate(1px, -1px); }
+            60% { clip: rect(0, 9999px, 12px, 0); transform: translate(-1px, 1px); }
+            100% { clip: rect(0, 9999px, 0, 0); transform: translate(0, 0); }
+        }
+
+        @keyframes glitchBottom {
+            0% { clip: rect(0, 9999px, 0, 0); transform: translate(-1px, 1px); }
+            25% { clip: rect(4px, 9999px, 16px, 0); transform: translate(1px, -1px); }
+            50% { clip: rect(8px, 9999px, 20px, 0); transform: translate(-1px, 1px); }
+            75% { clip: rect(12px, 9999px, 24px, 0); transform: translate(1px, -1px); }
+            100% { clip: rect(0, 9999px, 0, 0); transform: translate(0, 0); }
+        }
+
+        .tiny-text {
+            font-size: 0.8rem;
+            opacity: 0.8;
+            margin-bottom: 5px;
+        }
+
+        .game-container {
+            width: 100%;
+            padding: 0;
+            box-shadow: none;
+            border-radius: 0;
+            background-color: transparent;
+        }
+
+        canvas {
+            border: 1px solid #00ff99;
+            box-shadow: 0 0 10px rgba(0, 255, 153, 0.7);
+            display: block;
+            margin: 0 auto;
+            width: 100%;
+        }
+        
+        .canvas-wrapper {
+            position: relative;
+            width: 100%;
+            padding-bottom: 42%;
+        }
+
+        #gameCanvas {
+            position: absolute;
+            top: 0;
+            left: 0;
+            height: 100%;
+        }
+
+        .score, .game-over, .instructions {
+            margin-top: 10px;
+            font-size: clamp(14px, 3vw, 20px);
+            color: #00ff99;
+            text-shadow: 0 0 5px #00ff99;
+        }
+        
+        .game-over {
+            font-size: clamp(18px, 5vw, 24px); 
+            font-weight: bold;
+        }
+
+        @media (max-width: 600px) {
+            body {
+                padding: 5px; 
+            }
+        }
+    </style>
+</head>
+<body>
+    <canvas id="matrix"></canvas>
+
+    <div class="fixed-top-left-image"></div>
+
+    <div class="terminal">
+        
+        <div class="game-header">
+            <p class="tiny-text">[ ACCESS : /root/peppa_game ]</p>
+            
+            <h1 class="glitch" data-text="Nous sommes l’exception">Nous sommes l’exception</h1>
+            
+            <p class="tiny-text">Terminal | status: <span style="color: #00ff99; font-weight: bold;">ACTIVE</span> | kernel: 0xDEADBEEF</p>
+        </div>
+        <div class="game-container">
+            <div class="canvas-wrapper">
+                <canvas id="gameCanvas" width="800" height="400"></canvas>
+            </div>
+            <div class="score">Score: <span id="score">0</span></div>
+            <div class="game-over" id="gameOver">GAME OVER - Appuyez sur Espace pour recommencer</div>
+            <div class="instructions">Appuyez sur ESPACE ou cliquez pour sauter</div>
+
+            <p style="font-size: 0.8rem; margin-top: 5px;">[ &lt; EXECUTE : PeppaPig.exe - RUNNING ]</p>
+        </div>
+    </div>
+    <audio id="background-music" autoplay loop muted>
+        <source src="https://cdn.jsdelivr.net/gh/x-sward/moodle/Peppa-Pig.mp3" type="audio/mpeg">
+        Your browser does not support the audio element.
+    </audio>
+
+    <script>
+        
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const scoreElement = document.getElementById('score');
+        const gameOverElement = document.getElementById('gameOver');
+        
+        const INITIAL_WIDTH = 800; 
+        const INITIAL_HEIGHT = 350;
+        const groundY_ORIGINAL = 310;
+
+        let gameRunning = false;
+        let gameOver = false;
+        let score = 0;
+        let scaleRatio = 1;
+
+        const svgContent = `
+            <svg xmlns="http://www.w3.org/2000/svg" xml:space="preserve" viewBox="0 0 203.515 259.382"><switch><foreignObject width="1" height="1" x="0" y="0" requiredExtensions="http://ns.adobe.com/AdobeIllustrator/10.0/"/><g><path fill="#FFB8E2" d="M172.839 191.706c2.96 1.856 6.504 2.391 9.767 1.444 3.187-.927 5.705-3.11 7.093-6.148.458-1.005.393-2.032-.179-2.815-.564-.775-1.553-1.202-2.518-1.09-.992.117-1.809.777-2.239 1.811-1.13 2.701-3.535 3.471-5.717 3.318l.223-.217c1.318-1.469 1.885-3.256 1.885-5.021 0-2.078-.786-4.127-2.051-5.587-1.743-2.014-4.843-3.341-8.312-1.028-1.811 1.207-2.963 2.859-3.329 4.775-.085.447-.127.91-.127 1.381 0 1.65.544 3.402 1.518 5.047a11.5 11.5 0 0 1-4.021-.635q.401 2.397.771 4.788c2.302.556 4.819.581 7.236-.023m.016-10.066c.388-.58.962-.914 1.464-.85.267.033.573.266.864.654.513.684.804 1.619.804 2.197q0 .111-.015.203c-.129.820-.796 1.545-1.848 2.188-.513-.484-.986-.986-1.299-1.53-.267-.466-.4-.96-.4-1.444 0-.5.144-.988.43-1.418M43.233 149.018q-.01.005-.018.009l-.013.004a114 114 0 0 0-10.617 4.982 14 14 0 0 0-.759-.479c-2.986-1.771-7.403-3.361-10.539-2.926-1.111.154-1.876 1.102-1.901 2.358-.022 1.074.558 2.339 1.882 2.575l2.241.261 2.462.308c.524.109 1.057.26 1.593.428-2.849 1.795-5.377 3.539-7.405 5.84-1.055 1.197-.723 2.57.033 3.341.774.786 2.166 1.155 3.4.106l1.006-.856 3.811-3.155a26 26 0 0 0-.787 2.656 2.3 2.3 0 0 0-.062.532c0 1.136.861 2.031 1.803 2.343 1.115.373 2.138-.07 2.602-1.127.444-1.008.743-2.065 1.032-3.09l.901-2.764.422-.744.085-.134c.045-.017.086-.022.132-.042l10.796-4.986q.017-.008.033-.018c.129-.055.333-.148.333-.148l.534-.24 5.565-2.282a215 215 0 0 0 4.179-1.69 90 90 0 0 1 2.693-5.799c-4.715.894-9.9 2.48-15.437 4.737M81.286 217.687c-.001.025.006.049.006.074.028.717.187 4.324.187 4.324.168 3.664.332 7.434.354 11.105q2.669.368 5.32.766c.158.022.3.061.434.106l-.002-.093c-.068-5.33-.141-10.84-.354-16.323.001-.036-.006-.071-.006-.108a272 272 0 0 0-.244-5.061l-5.846-.004c.029 1.761.084 3.503.151 5.214"/><path d="M81.832 233.191a251 251 0 0 0-9.402-1.139c-3.871-.387-9.644-1.328-13.123.736-2.145 1.274-2.135 4.432 0 5.707 3.42 2.045 9.092 1.494 12.936 1.307 5.125-.25 10.059-.364 14.91-1.139 1.738-.277 2.608-3.846.434-4.601a2.3 2.3 0 0 0-.434-.106 470 470 0 0 0-5.321-.765"/><path fill="#FFB8E2" d="M133.298 217.687c-.001.025.006.049.006.074.028.713.187 4.316.187 4.316.168 3.666.332 7.439.352 11.113q2.67.368 5.322.766c.156.022.299.061.432.106l-.002-.19c-.069-5.299-.141-10.775-.352-16.226.001-.036-.006-.069-.006-.104a272 272 0 0 0-.274-5.551q-2.91.07-5.82.146c.027 1.874.083 3.731.155 5.55"/><path d="M133.843 233.191a251 251 0 0 0-9.4-1.139c-3.873-.387-9.646-1.328-13.123.736-2.145 1.274-2.137 4.432 0 5.707 3.42 2.045 9.092 1.494 12.936 1.307 5.125-.25 10.059-.364 14.91-1.139 1.737-.279 2.608-3.846.432-4.601a2.3 2.3 0 0 0-.432-.106 477 477 0 0 0-5.323-.765"/><path fill="#EA565E" d="M122.126 144.779c-6.291 1.277-12.82 1.491-19.229.77a67.2 67.2 0 0 1-15.76-3.747 60 60 0 0 1-8.926-4.175 53 53 0 0 1-6.717-4.573c-2.113 2.45-4.012 5.093-5.625 7.956-11.318 20.095-14.475 44.293-17.592 66.885 38.115 2.146 76.483.432 114.61-.314-3.045-22.258-5.943-47.043-17.553-66.57-1.021-1.718-2.137-3.355-3.299-4.949a43.4 43.4 0 0 1-6.201 3.932c-4.329 2.241-8.95 3.816-13.708 4.785"/><path fill="#E13540" d="M149.665 145.603c.291-.863 1.233-1.67 2.404-1.465h.001q.121.023.244.047c-1.157-2.332-2.39-4.629-3.751-6.855a53 53 0 0 0-2.602-3.862c-.107-.145-.227-.279-.335-.421q-.076.075-.153.15a42 42 0 0 1-3.438 2.863c1.162 1.594 2.277 3.231 3.299 4.949 11.609 19.527 14.508 44.312 17.553 66.57-38.127.746-76.495 2.461-114.61.314 3.117-22.592 6.273-46.79 17.592-66.885 1.613-2.863 3.512-5.506 5.625-7.956-.175-.14-.356-.274-.529-.416a47 47 0 0 1-2.879-2.586 67 67 0 0 0-5.443 7.278 79 79 0 0 0-3.973 6.951 90 90 0 0 0-2.693 5.799c-7.715 18.239-10.132 39.418-12.781 58.42-.297 2.125 1.801 3.428 3.33 3.074 11.529.789 23.067.885 34.609.9l5.846.004c5.111.001 10.225.008 15.338.07 10.279.127 20.553-.145 30.824-.410q2.91-.077 5.82-.146c8.213-.199 16.426-.348 24.64-.232.373.006.689-.076.959-.213 1.537.451 3.752-.865 3.449-3.047-.768-5.504-1.535-11.125-2.409-16.771q-.37-2.391-.771-4.788c-2.127-12.695-4.984-25.396-9.913-37.111a65 65 0 0 1-4.317-2.014c-.87-.447-1.238-1.317-.936-2.211"/><path fill="#FFB8E2" d="M59.604 51.011c3.715-5.385 9.264-18.777 2.137-23.761a1.8 1.8 0 0 1-.43-.426c-9.07-.773-16.844 1.07-22.543 8.764-4.119 5.561-6.076 14.033-.762 19.466 7.164 7.326 16.682 3.086 21.598-4.043m-4.178-11.395c3.564.435 4.15 6.276.584 7.206-5.52 1.439-5.463-7.801-.584-7.206M45.092 36.95c3.564.435 4.15 6.276.586 7.205-5.522 1.44-5.465-7.8-.586-7.205"/><path fill="#FFB8E2" d="M80.397 133.74a59.3 59.3 0 0 0 10.037 4.451 61.3 61.3 0 0 0 12.996 2.862c6.394.694 12.915.378 19.134-1.086 3.514-.829 6.932-2.022 10.174-3.608a38.5 38.5 0 0 0 10.09-7.117c3.229-3.166 5.844-6.845 7.879-10.865 1.842-3.637 3.207-7.554 4.125-11.626a59.3 59.3 0 0 0 1.377-10.54 52.9 52.9 0 0 0-3.012-19.964c-1.186-3.333-2.775-6.474-4.664-9.426l-.006-.008a53 53 0 0 0-1.675-2.457l-.105-.142a56 56 0 0 0-1.638-2.135q-.116-.146-.233-.291c-.334-.41-.686-.807-1.031-1.208-.232.146-.464.296-.697.438-1.793 1.091-3.232-1.568-1.609-2.752q.062-.046.125-.091a70 70 0 0 0-6.83-6.239c-1.118 1.308-3.882.471-3.658-1.433.047-.396.119-.795.196-1.193a88 88 0 0 0-3.264-2.239c-.324-.212-.66-.406-.987-.614a96 96 0 0 0-2.749-1.699c-.324-.191-.658-.366-.984-.554-.315-.181-.636-.354-.952-.531q-.091.111-.184.221c-1.119 1.318-3.292-.282-2.6-1.731a111 111 0 0 0-5.314-2.57c-.749 1.238-2.997 1.554-3.662.024a14 14 0 0 1-.652-1.878c-.604-.245-1.201-.503-1.81-.739q-.108-.04-.215-.081a128 128 0 0 0-4.045-1.487l-.092-.032a140 140 0 0 0-4.207-1.39c-10.817-3.384-22.101-5.515-33.094-6.713 4.746 6.48.959 17.81-2.379 24.012-4.334 8.057-11.709 12.741-19.76 11.403 6.315 6.061 13.162 11.435 20.879 15.373a3.7 3.7 0 0 1 .531-.585c1.613-1.383 3.641.318 2.83 2.179q1.118.497 2.262.95c1.812.715 1.117 3.186-.797 2.892a32 32 0 0 1-3.412-.724c-1.898 3.43-3.48 7.007-4.559 10.681-1.068 3.648-1.643 7.389-1.535 11.178a30.8 30.8 0 0 0 1.924 9.914 28 28 0 0 0 1.166 2.706c1.213 2.463 2.762 4.734 4.559 6.811s3.84 3.963 6.045 5.657a51 51 0 0 0 6.082 3.996m46.799-51.109c4.723-2.962 11.93-4.204 16.803-.871 2.357 1.61 3.721 4.114 4.303 6.909 1.01 4.858-.344 10.598-2.961 14.059-3.627 4.794-10.365 8.296-16.377 6.177-3.793-1.336-6.23-4.729-7.521-8.406-2.397-6.835-.510-13.941 5.753-17.868m-24.42-28.758c.906-3.341 3.056-6.694 6.331-8.114 2.846-1.234 5.58-.542 7.9 1.018 1.215.818 2.316 1.874 3.26 3.017 1.066 1.292 1.922 2.813 2.516 4.379a10.95 10.95 0 0 1-.201 8.314c-2.465 5.603-8.766 7.537-14.217 5.002-5.246-2.436-7.039-8.27-5.589-13.616M85.059 35.474a10.18 10.18 0 0 1 6.838-.413c1.898.547 3.66 1.633 5.094 3.17 5.477 5.874 2.652 17.213-5.924 17.917-6.365.523-12.605-4.839-12.551-11.206.037-4.167 2.748-7.862 6.543-9.468M71.68 95.679c.213-1.674 2.988-1.493 2.967.197-.115 8.593 5.592 15.268 13.945 17.197 8.492 1.963 15.627-.413 21.065-7.125 1.447-1.785 4.359.253 3.293 2.253-9.864 18.511-43.985 8.723-41.27-12.522"/><path fill="#D468A7" d="M56.01 46.822c3.566-.93 2.98-6.771-.584-7.206-4.879-.595-4.936 8.645.584 7.206M45.092 36.95c-4.879-.595-4.936 8.645.586 7.205 3.564-.929 2.978-6.77-.586-7.205"/><path fill="#EC8EC5" d="M71.494 133.053a53 53 0 0 0 6.717 4.573 60 60 0 0 0 8.926 4.175q.89.33 1.783.633a67 67 0 0 0 13.977 3.114c6.409.722 12.938.508 19.229-.77 4.758-.969 9.379-2.544 13.709-4.787a43 43 0 0 0 6.201-3.932 43 43 0 0 0 3.438-2.863q.078-.077.153-.15c3.644-3.455 6.576-7.468 8.829-11.876 2.098-4.102 3.611-8.544 4.568-13.185.791-3.83 1.205-7.797 1.258-11.82a57.6 57.6 0 0 0-2.891-18.792c-2.271-6.899-5.845-13.282-10.391-18.891 3.077-2.186 5.971-4.689 8.32-7.597 3.287-4.066 6.004-9.054 5.221-14.449-.543-3.749-3.297-7.016-7.035-7.9-4.479-1.06-8.938.799-12.312 3.714-2.281 1.969-4.178 4.429-5.67 7.04-1.064 1.863-2.145 3.94-2.979 6.08-.328-.225-.654-.452-.984-.672l-.117-.08a99 99 0 0 0-3.875-2.442q-.146-.089-.293-.179-1.19-.707-2.396-1.381c2.829-3.748 5.265-7.82 6.839-12.243 1.184-3.321 1.986-7.137 1.029-10.622-1.947-7.105-10.096-8.369-15.654-4.509-3.377 2.343-5.744 5.822-6.918 9.752a25 25 0 0 0-1.021 7.428c.013.967.053 1.969.135 2.975a130 130 0 0 0-2.973-1.082q-.806-.286-1.617-.564c-.967-.328-1.938-.641-2.913-.949-12.729-4.013-26.077-6.337-39.209-7.801a2 2 0 0 0-.594-.305c-10.818-3.319-23.244 3.313-28.426 12.913-3.471 6.429-4.525 15.059-.109 20.894-.018.354.084.723.355 1.078 7.104 9.272 17.764 19.713 29.502 24.122-2.119 3.608-3.85 7.44-5.029 11.387-1.18 3.946-1.811 8.005-1.729 12.066a32.6 32.6 0 0 0 1.934 10.493 32 32 0 0 0 1.391 3.261 39 39 0 0 0 4.82 7.466 43 43 0 0 0 3.393 3.675 47 47 0 0 0 2.879 2.586c.174.142.355.276.529.416m73.964-98.631c1.598-1.052 3.467-1.837 5.039-1.893 1.641-.058 2.605.12 3.955 1.128.785.587 1.613 1.838 1.914 3.259.34 1.606.072 3.653-.604 5.512-1.987 5.467-6.43 9.802-11.023 13.422a63.5 63.5 0 0 0-8.373-7.709c1.867-5.211 4.381-10.621 9.092-13.719m-30.592-11.724c1.2-2.978 3.289-5.471 6.287-6.789-.004-.002.011-.009.078-.04q-.039.02-.078.04c.029 0 .728-.261.896-.308.328-.093.66-.178.998-.236.192-.033.23-.046.231-.051.023.002.101.003.345-.007.32-.014.641-.019.961.005.105.008.161.012.199.012-.283-.052.164.003.008.002q.226.037.453.089c.291.072.582.153.861.262-.289-.152.469.183.012.004l-.006-.002c.018.009.024.014.049.026.135.068.269.136.398.213s.26.155.383.241c.029.021.041.027.061.041l-.01-.009c-.369-.315.261.178.01.009 1.057.909 1.39 1.517 1.709 2.856.332 1.399.305 3.334-.047 5.037-1.11 5.367-3.91 10.25-6.902 14.848a115 115 0 0 0-7.64-3.6c-.325-1.932-.668-3.848-.603-5.87.078-2.32.47-4.6 1.347-6.773m-76.86 32.356c-5.315-5.433-3.357-13.905.762-19.466 5.699-7.694 13.473-9.538 22.543-8.764.111.154.25.299.43.426 7.127 4.984 1.578 18.376-2.137 23.761-4.916 7.129-14.434 11.369-21.598 4.043m30.264 69.035c-1.797-2.078-3.346-4.349-4.559-6.811a28 28 0 0 1-1.166-2.706 30.8 30.8 0 0 1-1.924-9.914c-.107-3.789.467-7.531 1.535-11.178 1.078-3.674 2.66-7.251 4.559-10.681 1.131.302 2.27.55 3.412.724 1.914.293 2.609-2.177.797-2.892a61 61 0 0 1-2.262-.95c.811-1.861-1.217-3.562-2.83-2.179a3.7 3.7 0 0 0-.531.585c-7.717-3.938-14.564-9.312-20.879-15.373 8.051 1.337 15.426-3.346 19.76-11.403 3.338-6.202 7.125-17.532 2.379-24.012 10.993 1.197 22.276 3.328 33.094 6.713q2.115.662 4.207 1.39.046.015.092.032 2.038.71 4.045 1.487.107.04.215.081c.608.236 1.205.495 1.81.739.181.645.391 1.277.652 1.878.665 1.53 2.913 1.214 3.662-.024 1.797.814 3.572 1.666 5.314 2.57-.692 1.449 1.48 3.049 2.6 1.731q.091-.11.184-.221c.316.177.637.350.952.531.326.188.66.363.984.554a96 96 0 0 1 2.749 1.699c.327.208.663.402.987.614a90 90 0 0 1 3.264 2.239c-.077.398-.149.797-.196 1.193-.224 1.904 2.54 2.741 3.658 1.433a70 70 0 0 1 6.83 6.239l-.125.091c-1.623 1.184-.184 3.843 1.609 2.752.233-.142.465-.292.697-.438.346.401.697.798 1.031 1.208q.117.145.233.291.844 1.049 1.638 2.135.052.071.105.142a53 53 0 0 1 1.681 2.465c1.889 2.952 3.478 6.093 4.664 9.426a52.9 52.9 0 0 1 3.012 19.964 59.3 59.3 0 0 1-1.377 10.54c-.918 4.071-2.283 7.988-4.125 11.626-2.035 4.02-4.65 7.699-7.879 10.865a38.5 38.5 0 0 1-10.09 7.117c-3.242 1.586-6.66 2.779-10.174 3.608-6.219 1.464-12.74 1.78-19.134 1.086a61.3 61.3 0 0 1-14.865-3.528 59 59 0 0 1-8.168-3.785 51 51 0 0 1-6.082-3.994c-2.205-1.696-4.248-3.581-6.045-5.659"/><path fill="#EC8EC5" d="M121.443 100.499c1.291 3.677 3.729 7.07 7.521 8.406 6.012 2.118 12.75-1.383 16.377-6.177 2.617-3.461 3.971-9.201 2.961-14.059-.582-2.795-1.945-5.299-4.303-6.909-4.873-3.333-12.08-2.091-16.803.871-6.263 3.927-8.15 11.033-5.753 17.868"/><path fill="#FFF" d="M91.516 52.037c3.01-.431 4.439-3.443 4.592-6.194.100-1.79-.412-3.628-1.570-5.015-1.338-1.599-2.818-2.002-4.789-1.852-3.549.270-6.691 2.135-7.021 5.967-.378 4.359 4.790 7.666 8.788 7.094m-6.969-9.802c1.615-1.894 5.404-1.348 5.883 1.268.385 2.109-1.889 4.576-4.057 4.202-2.804-.486-3.584-3.407-1.826-5.470M110.568 64.341c3.682 1.479 7.506-.108 8.936-3.807.795-2.060.604-4.306-.326-6.287a11 11 0 0 0-1.807-2.678c-1.287-1.433-4.111-2.395-5.984-1.970-2.207.500-3.754 2.488-4.697 4.421-2.004 4.100-.304 8.639 3.878 10.321m-2.631-10.266c1.615-1.894 5.404-1.348 5.883 1.268.385 2.109-1.889 4.576-4.057 4.202-2.805-.485-3.584-3.407-1.826-5.470"/><path d="M113.820 55.343c-.479-2.615-4.268-3.162-5.883-1.268-1.758 2.063-.979 4.985 1.826 5.469 2.168.375 4.441-2.092 4.057-4.201M90.430 43.502c-.478-2.615-4.268-3.162-5.883-1.268-1.758 2.063-.979 4.985 1.826 5.469 2.168.375 4.442-2.092 4.057-4.201"/><path fill="#EC8EC5" d="M108.364 67.490c5.451 2.535 11.752.601 14.217-5.002a10.94 10.94 0 0 0 .201-8.314c-.594-1.566-1.449-3.087-2.516-4.379-.943-1.143-2.045-2.199-3.260-3.017-2.320-1.560-5.055-2.253-7.900-1.018-3.275 1.419-5.425 4.773-6.331 8.114-1.449 5.345.344 11.179 5.589 13.616m-1.675-13.470c.943-1.933 2.490-3.921 4.697-4.421 1.873-.425 4.697.537 5.984 1.970.723.802 1.346 1.700 1.807 2.678.930 1.981 1.121 4.227.326 6.287-1.430 3.699-5.254 5.287-8.936 3.807-4.181-1.682-5.881-6.221-3.878-10.321M91.067 56.149c8.576-.704 11.400-12.043 5.924-17.917-1.434-1.537-3.195-2.624-5.094-3.170a10.18 10.18 0 0 0-6.838.413c-3.795 1.605-6.506 5.301-6.543 9.469-.055 6.366 6.185 11.729 12.551 11.205m-8.340-11.206c.330-3.833 3.473-5.697 7.021-5.967 1.971-.150 3.451.253 4.789 1.852 1.158 1.387 1.670 3.226 1.570 5.015-.152 2.750-1.582 5.763-4.592 6.194-3.997.572-9.165-2.735-8.788-7.094"/><path fill="#D64790" d="M112.950 108.201c1.066-2.000-1.846-4.039-3.293-2.253-5.438 6.712-12.573 9.088-21.065 7.125-8.354-1.929-14.061-8.604-13.945-17.197.021-1.690-2.754-1.871-2.967-.197-2.715 21.245 31.406 31.033 41.270 12.522"/><path fill="#FFB8E2" d="M121.763 38.943c2.992-4.598 5.792-9.481 6.902-14.848.352-1.703.379-3.639.047-5.037-.319-1.339-.652-1.947-1.709-2.856l-.061-.041a6 6 0 0 0-.383-.241c-.129-.077-.264-.145-.398-.213l-.049-.026h-.003l-.003-.002a7 7 0 0 0-1.314-.351h-.004l-.004-.002c-.038 0-.094-.004-.199-.012a8 8 0 0 0-.961-.005c-.244.010-.321.009-.345.007-.001.005-.039.017-.231.051-.338.058-.670.143-.998.236-.169.047-.867.308-.896.308-2.998 1.317-5.087 3.810-6.287 6.789-.877 2.173-1.270 4.453-1.346 6.775-.065 2.022.277 3.938.603 5.870a115 115 0 0 1 7.639 3.598"/><path fill="#857E57" d="M121.154 15.909q.039-.020.078-.040c-.068.032-.082.039-.078.040M126.993 16.193l.010.009c.251.169-.379-.324-.010-.009M124.792 15.327c.156.002-.291-.054-.008-.002l.004.002zM126.112 15.681q.003 0 .006.002c.457.179-.301-.156-.012-.004q.002 0 .003.002z"/><path fill="#FFB8E2" d="M144.739 55.851c4.594-3.620 9.036-7.955 11.023-13.422.676-1.859.943-3.907.604-5.512-.301-1.421-1.129-2.673-1.914-3.259-1.350-1.008-2.314-1.185-3.955-1.128-1.572.055-3.441.841-5.039 1.893-4.711 3.098-7.226 8.509-9.092 13.720a63.3 63.3 0 0 1 8.373 7.708M183.922 156.538a17 17 0 0 1 1.594-.428l2.462-.308 2.240-.261c1.324-.236 1.904-1.501 1.883-2.575-.025-1.257-.790-2.204-1.902-2.358-3.135-.436-7.553 1.154-10.540 2.926q-.409.243-.762.481a112 112 0 0 0-10.643-4.997l-.002-.001c-5.731-2.336-11.091-3.959-15.938-4.832q-.123-.024-.244-.047h-.001c-1.171-.205-2.113.602-2.404 1.465-.302.895.065 1.765.935 2.213a65 65 0 0 0 4.317 2.014c1.592.680 3.196 1.317 4.774 1.941l5.562 2.281.901.406q.002.003.005.002l.016.008 10.760 4.970c.051.021.096.028.146.047l.086.135.421.745.904 2.766c.289 1.023.587 2.082 1.030 3.088.466 1.057 1.487 1.500 2.603 1.127.941-.311 1.803-1.207 1.803-2.343q0-.260-.061-.532a26 26 0 0 0-.786-2.657c1.538 1.276 3.809 3.156 3.809 3.156l1.006.856c1.234 1.049 2.628.680 3.400-.106.756-.770 1.089-2.144.033-3.341-2.031-2.302-4.559-4.048-7.407-5.841"/></g></switch></svg>
+        `
+        const svgDataURL = 'data:image/svg+xml;base64,' + btoa(svgContent);
+
+        const playerImage = new Image();
+        playerImage.src = svgDataURL;
+        let playerImageLoaded = false;
+        
+        playerImage.onload = () => {
+            playerImageLoaded = true;
+            resizeGame();
+        };
+
+        const ground = {
+            y: groundY_ORIGINAL,
+            speed: 5
+        };
+
+        const player = {
+            x: 50,
+            width: 70,
+            height: 70,
+            dy: 0,
+            gravity: 0.6,
+            jumpPower: -12,
+            grounded: true,
+            groundY: groundY_ORIGINAL - 70
+        };
+        player.y = player.groundY; 
+
+        let obstacles = [];
+        let obstacleTimer = 0;
+        let obstacleInterval = 120;
+
+        let clouds = [
+            { x: 100, y: 70, parts: [[0,0,20],[30,0,25],[60,0,20]], speed: 0.5 },
+            { x: 400, y: 100, parts: [[0,0,18],[25,0,22],[50,0,18]], speed: 0.3 },
+            { x: 650, y: 90, parts: [[0,0,15],[25,0,20],[45,0,15]], speed: 0.4 }
+        ];
+        
+        let hills = [
+            { 
+                x: 0, 
+                speed: 1.5, 
+                color: '#9ACD32', 
+                shape: [
+                    [0, groundY_ORIGINAL], [150, groundY_ORIGINAL - 100], [250, groundY_ORIGINAL - 60], [400, groundY_ORIGINAL], [800, groundY_ORIGINAL] 
+                ]
+            },
+            { 
+                x: 800, 
+                speed: 1.5,
+                color: '#9ACD32', 
+                shape: [
+                    [0, groundY_ORIGINAL], [150, groundY_ORIGINAL - 100], [250, groundY_ORIGINAL - 60], [400, groundY_ORIGINAL], [800, groundY_ORIGINAL]
+                ]
+            }
+        ];
+        
+        function resizeGame() {
+            const displayWidth = canvas.offsetWidth || canvas.clientWidth; 
+            
+            canvas.width = displayWidth;
+            canvas.height = displayWidth * (INITIAL_HEIGHT / INITIAL_WIDTH);
+            
+            scaleRatio = canvas.width / INITIAL_WIDTH;
+            
+            ground.y = canvas.height * (groundY_ORIGINAL / INITIAL_HEIGHT); 
+            player.groundY = ground.y - (player.height * scaleRatio);
+            
+            if (player.grounded) {
+                player.y = player.groundY;
+            }
+
+            redrawFrame();
+        }
+
+        window.addEventListener('resize', resizeGame);
+
+        function s(value) {
+            return value * scaleRatio;
+        }
+
+        function drawSky() {
+            ctx.fillStyle = '#101010'; 
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+        }
+
+        function drawSun() {
+            ctx.fillStyle = '#00ff99';
+            ctx.shadowColor = '#00ff99';
+            ctx.shadowBlur = s(10);
+            
+            ctx.beginPath();
+            ctx.arc(s(INITIAL_WIDTH - 60), s(50), s(20), 0, Math.PI * 2);
+            ctx.fill();
+
+            ctx.shadowBlur = 0;
+        }
+
+        function drawHills() {
+            hills.forEach(hill => {
+                ctx.fillStyle = '#006400';
+                
+                ctx.beginPath();
+                ctx.moveTo(s(hill.x), ground.y); 
+                
+                ctx.bezierCurveTo(
+                    s(hill.x + hill.shape[1][0]), s(hill.shape[1][1]), 
+                    s(hill.x + hill.shape[2][0]), s(hill.shape[2][1]), 
+                    s(hill.x + hill.shape[3][0]), s(hill.shape[3][1])
+                );
+                
+                ctx.lineTo(s(hill.x + hill.shape[4][0]), ground.y);
+                ctx.lineTo(s(hill.x), ground.y);
+                ctx.fill();
+            });
+        }
+
+        function drawClouds() {
+            ctx.fillStyle = 'rgba(0, 255, 153, 0.4)';
+            clouds.forEach(cloud => {
+                cloud.parts.forEach(part => {
+                    ctx.beginPath();
+                    ctx.arc(s(cloud.x + part[0]), s(cloud.y + part[1]), s(part[2]), 0, Math.PI * 2);
+                    ctx.fill();
+                });
+            });
+        }
+
+        function drawGround() {
+            ctx.fillStyle = '#111';
+            ctx.fillRect(0, ground.y, canvas.width, canvas.height - ground.y);
+
+            ctx.strokeStyle = '#00ff99';
+            ctx.lineWidth = s(3);
+            ctx.shadowColor = '#00ff99';
+            ctx.shadowBlur = s(5);
+            ctx.beginPath();
+            ctx.moveTo(0, ground.y);
+            ctx.lineTo(canvas.width, ground.y);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+            
+            ctx.fillStyle = 'rgba(0, 255, 153, 0.05)';
+            const step = s(10);
+            for(let i=0; i<canvas.width; i+=step) {
+                for(let j=ground.y; j<canvas.height; j+=step) {
+                    if (Math.random() > 0.95) {
+                        ctx.fillRect(i, j, s(2), s(2));
+                    }
+                }
+            }
+        }
+        const VISUAL_OFFSET_Y_ORIGINAL = 7;
+        function drawPlayer() {
+            if (playerImageLoaded) {
+                ctx.save(); 
+
+                const drawX = s(player.x);
+                const drawY = player.y; 
+                const w = s(player.width);
+                const h = s(player.height);
+                
+                const visualOffsetY = s(VISUAL_OFFSET_Y_ORIGINAL);
+
+                ctx.translate(drawX + w / 2, drawY + h / 2);
+                ctx.scale(-1, 1); 
+
+                ctx.filter = 'drop-shadow(0 0 5px #00ff99) brightness(1.2)';
+
+                ctx.drawImage(
+                    playerImage, 
+                    -w / 2, 
+                    -h / 2 + visualOffsetY, 
+                    w, 
+                    h
+                );
+
+                ctx.filter = 'none';
+                ctx.restore(); 
+            } else {
+                ctx.fillStyle = '#00ff99';
+                ctx.shadowColor = '#00ff99';
+                ctx.shadowBlur = s(5);
+                ctx.fillRect(s(player.x), player.y, s(player.width), s(player.height));
+                ctx.shadowBlur = 0;
+            }
+        }
+
+        function drawObstacle(obstacle) {
+            ctx.fillStyle = '#00ff99';
+            ctx.shadowColor = '#00ff99';
+            ctx.shadowBlur = s(5);
+            ctx.fillRect(s(obstacle.x), s(obstacle.y), s(obstacle.width), s(obstacle.height));
+            ctx.shadowBlur = 0;
+        }
+        
+
+        function updateHills() {
+            hills.forEach(hill => {
+                hill.x -= hill.speed * (ground.speed / 5);
+                if (hill.x + INITIAL_WIDTH < 0) {
+                    hill.x = INITIAL_WIDTH;
+                }
+            });
+        }
+        
+        function updateClouds() {
+            clouds.forEach(cloud => {
+                cloud.x -= cloud.speed * (ground.speed / 5);
+                if (cloud.x + 100 < 0) {
+                    cloud.x = INITIAL_WIDTH + Math.random() * 200;
+                    cloud.y = 20 + Math.random() * 80;
+                }
+            });
+        }
+
+        function updatePlayer() {
+            player.dy += player.gravity;
+            player.y += player.dy;
+
+            if (player.y >= player.groundY) {
+                player.y = player.groundY;
+                player.dy = 0;
+                player.grounded = true;
+            }
+        }
+
+        function updateObstacles() {
+            obstacleTimer++;
+            
+            if (obstacleTimer > obstacleInterval) {
+                obstacles.push({
+                    x: INITIAL_WIDTH,
+                    y: groundY_ORIGINAL - 20, 
+                    width: 15,
+                    height: 20,
+                    type: 'cactus'
+                });
+                obstacleTimer = 0;
+                obstacleInterval = Math.max(60, 120 - Math.floor(score / 100) * 10); 
+            }
+
+            for (let i = obstacles.length - 1; i >= 0; i--) {
+                if (gameRunning && !gameOver) {
+                    obstacles[i].x -= ground.speed;
+                }
+
+                if (obstacles[i].x + obstacles[i].width < 0) {
+                    obstacles.splice(i, 1);
+                    score += 10;
+                }
+            }
+        }
+
+        function checkCollision() {
+            for (let obstacle of obstacles) {
+                if (s(player.x) < s(obstacle.x + obstacle.width) &&
+                    s(player.x + player.width) > s(obstacle.x) &&
+                    player.y < s(obstacle.y + obstacle.height) &&
+                    player.y + s(player.height) > s(obstacle.y)) {
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        function redrawFrame() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height); 
+            
+            drawSky();
+            drawSun();
+            drawHills();
+            drawClouds();
+            drawGround(); 
+            
+            obstacles.forEach(drawObstacle);
+            drawPlayer();
+
+            scoreElement.textContent = score;
+            if (gameOver) {
+                gameOverElement.style.display = 'block';
+            }
+        }
+
+        let frameCount = 0;
+
+        function gameLoop() {
+            if (gameOver) {
+                return;
+            }
+
+            updatePlayer();
+            updateObstacles();
+            updateClouds();
+            updateHills();
+
+            if (checkCollision()) {
+                gameOver = true;
+                redrawFrame(); 
+                return;
+            }
+
+            redrawFrame(); 
+
+            frameCount++;
+            requestAnimationFrame(gameLoop);
+        }
+
+
+        function jump() {
+            if (player.grounded && gameRunning && !gameOver) {
+                player.dy = player.jumpPower;
+                player.grounded = false;
+            }
+        }
+
+        function startGame() {
+            gameRunning = true;
+            gameOver = false;
+            score = 0;
+            obstacles = [];
+            obstacleTimer = 0;
+            
+            player.gravity = 0.6 * scaleRatio; 
+            player.jumpPower = -12 * scaleRatio; 
+            
+            player.y = player.groundY;
+            player.dy = 0;
+            player.grounded = true;
+            gameOverElement.style.display = 'none';
+            
+            hills[0].x = 0;
+            hills[1].x = 800;
+            
+            gameLoop();
+        }
+
+        document.addEventListener('keydown', (e) => {
+            if (e.code === 'Space') {
+                e.preventDefault();
+                if (gameOver || !gameRunning) {
+                    startGame();
+                } else {
+                    jump();
+                }
+            }
+        });
+
+        canvas.addEventListener('click', () => {
+            if (gameOver || !gameRunning) {
+                startGame();
+            } else {
+                jump();
+            }
+        });
+
+        if(playerImageLoaded) {
+            startGame();
+            redrawFrame(); 
+        }
+        
+    </script>
+    <script>
+        const matrixCanvas = document.getElementById('matrix');
+        const matrixCtx = matrixCanvas.getContext('2d');
+
+        matrixCanvas.height = window.innerHeight;
+        matrixCanvas.width = window.innerWidth;
+
+        const letters = 'アァカサタナハマヤャラワンイィキシチニヒミリヰウゥクスツヌフムユュルヱエェケセテネヘメレヲオォコソトノホモヨョロ0123456789';
+        const fontSize = 16;
+        const columns = matrixCanvas.width / fontSize;
+        const drops = Array(Math.floor(columns)).fill(1);
+
+        function drawMatrix() {
+            matrixCtx.fillStyle = 'rgba(0, 0, 0, 0.08)';
+            matrixCtx.fillRect(0, 0, matrixCanvas.width, matrixCanvas.height);
+            matrixCtx.fillStyle = '#00ff99';
+            matrixCtx.font = `${fontSize}px monospace`;
+
+            for (let i = 0; i < drops.length; i++) {
+                const text = letters.charAt(Math.floor(Math.random() * letters.length));
+                matrixCtx.fillText(text, i * fontSize, drops[i] * fontSize);
+
+                if (drops[i] * fontSize > matrixCanvas.height && Math.random() > 0.975) {
+                    drops[i] = 0;
+                }
+                drops[i]++;
+            }
+        }
+
+        setInterval(drawMatrix, 33);
+
+        window.addEventListener('resize', () => {
+            matrixCanvas.height = window.innerHeight;
+            matrixCanvas.width = window.innerWidth;
+            resizeGame();
+        });
+
+        const music = document.getElementById('background-music');
+        let unmuted = false;
+
+        function enableSound() {
+            if (unmuted) return; 
+            music.muted = false;
+            music.play().catch(error => {
+                console.log("Play attempt failed, audio must be unmuted by user.", error);
+            });
+            
+            unmuted = true;
+            document.removeEventListener('click', enableSound);
+            document.removeEventListener('touchstart', enableSound);
+            document.removeEventListener('keydown', enableSound);
+        }
+
+        document.addEventListener('click', enableSound);
+        document.addEventListener('touchstart', enableSound);
+        document.addEventListener('keydown', enableSound);
+    </script>
+</body>
+</html>
